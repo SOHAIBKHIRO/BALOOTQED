@@ -1,0 +1,13 @@
+/* خط ثمانية Sans مكبّر 7%. ارتفاعه المعلن أقصر من نقاط حروفه الفعلية، فنصححه عشان ما تنقص */
+@font-face { font-family: Thmanyah; font-weight: 400; size-adjust: 107%; font-display: swap;
+  ascent-override: 123.4%; descent-override: 48.6%; line-gap-override: 0%;
+  src: url(/static/font/thmanyahsans-Regular.woff2) format("woff2"); }
+@font-face { font-family: Thmanyah; font-weight: 500; size-adjust: 107%; font-display: swap;
+  ascent-override: 123.4%; descent-override: 48.6%; line-gap-override: 0%;
+  src: url(/static/font/thmanyahsans-Medium.woff2) format("woff2"); }
+@font-face { font-family: Thmanyah; font-weight: 700; size-adjust: 107%; font-display: swap;
+  ascent-override: 123.4%; descent-override: 48.6%; line-gap-override: 0%;
+  src: url(/static/font/thmanyahsans-Bold.woff2) format("woff2"); }
+@font-face { font-family: Thmanyah; font-weight: 900; size-adjust: 107%; font-display: swap;
+  ascent-override: 123.4%; descent-override: 48.6%; line-gap-override: 0%;
+  src: url(/static/font/thmanyahsans-Black.woff2) format("woff2"); }

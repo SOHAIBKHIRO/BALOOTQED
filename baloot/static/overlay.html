@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>شريط النشرة</title>
+<link rel="stylesheet" href="/static/font.css">
+<link rel="stylesheet" href="/static/cheer.css">
+<style>
+* { box-sizing: border-box; margin: 0; }
+html, body { background: transparent; overflow: hidden; width: 100%; height: 100%; }
+body { font-family: Thmanyah, "Segoe UI", sans-serif; color: #fff; }
+#wrap { position: absolute; inset-inline: 0; display: flex; justify-content: center;
+  transform-origin: top center; visibility: hidden; }
+/* الجانبان متساويان دائماً: أطول اسم يحدد عرض الاثنين، فيبقى الوسط في النص */
+#bar { display: grid; grid-template-columns: minmax(400px, 1fr) 250px minmax(400px, 1fr);
+  width: max-content; height: 84px; padding: 10px; border-radius: 20px;
+  background: linear-gradient(180deg, rgba(44,64,84,.8), rgba(27,41,55,.8));
+  border: 2px solid rgba(255,200,70,.55); box-shadow: 0 6px 18px rgba(0,0,0,.28); }
+.side { display: flex; align-items: center; gap: 14px; padding-inline: 4px 14px; }
+.side.b { flex-direction: row-reverse; padding-inline: 14px 4px; }
+.tag { flex: 0 0 108px; height: 42px; border-radius: 11px; display: grid; place-items: center;
+  background: linear-gradient(180deg, #f7984c, #df6110); font-size: 20px; font-weight: 800;
+  opacity: 0; transform: scale(.7); transition: opacity .3s, transform .3s; }
+.tag.on { opacity: 1; transform: none; }
+.name { flex: 1; text-align: center; white-space: nowrap; font-size: 31px; font-weight: 800; line-height: 1.5;
+  color: #fffdf0; text-shadow: 0 2px 5px rgba(0,0,0,.55); }
+.score { flex: 0 0 84px; height: 60px; border-radius: 13px; display: grid; place-items: center;
+  background: linear-gradient(180deg, #ffc93f, #fcb610); color: #1b2937; font-size: 36px; font-weight: 900;
+  line-height: 1; font-variant-numeric: tabular-nums; position: relative; }
+.score.pop b { animation: pop .5s; }
+@keyframes pop { 40% { transform: scale(1.35); } }
+.score b { display: block; }
+.pips { position: absolute; bottom: 5px; display: flex; gap: 4px; }
+.pips i { width: 8px; height: 8px; border-radius: 50%; background: #1b2937; }
+.score.has b { transform: translateY(-5px); }
+#mid { display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 13px;
+  background: rgba(10,24,37,.55); border: 1px solid rgba(255,200,70,.45);
+  font-size: 29px; font-weight: 800; color: #ffd45e; white-space: nowrap; }
+#mid.in { animation: in .35s; }
+@keyframes in { from { opacity: 0; transform: translateY(10px); } }
+#mid .s { font-family: "Segoe UI Symbol", sans-serif; font-size: 32px; line-height: 1; color: #fff; }
+#mid .red { color: #ff5d68; }
+#mid .idle { opacity: .3; font-size: 24px; }
+#cheer { position: absolute; inset: 0; display: grid; place-items: center; padding-top: 80px; font-size: 24px;
+  opacity: 0; visibility: hidden; transition: opacity .5s, visibility .5s; }
+#cheer.on { opacity: 1; visibility: visible; }
+</style>
+</head>
+<body>
+<div id="wrap"><div id="bar">
+  <div class="side a"><div class="tag">المشتري</div><div class="name"></div><div class="score"><b></b></div></div>
+  <div id="mid"></div>
+  <div class="side b"><div class="tag">المشتري</div><div class="name"></div><div class="score"><b></b></div></div>
+</div></div>
+<div id="cheer"></div>
+<script src="/static/cheer.js"></script>
+<script>
+const SUIT = { spade: ["سبيت", "♠"], heart: ["هاص", "♥"], diamond: ["ديمن", "♦"], club: ["شريا", "♣"] };
+const TYPE = { sun: "صن", hokm: "حكم", ashkal: "أشكل" };
+const $ = (s, r = document) => r.querySelector(s);
+const el = (cls, text) => { const e = document.createElement("span"); e.className = cls; e.textContent = text; return e; };
+const sym = (k) => el("s" + (k === "heart" || k === "diamond" ? " red" : ""), SUIT[k][1] + "\uFE0E");
+let version = null, midKey = null, last = null, cheerTimer;
+
+function cheer(s) { // تنبثق لحظة الفوز ومع كل نشرة بعده، وتختفي لو الحكم تراجع عن الرقم
+  const box = $("#cheer"), w = s.winner;
+  const hide = () => { clearTimeout(cheerTimer); box.classList.remove("on"); };
+  const more = last ? s.rounds.length - last.rounds.length : 0;
+  if (last && w !== null && (w !== last.winner || more > 0)) {
+    hide();
+    box.replaceChildren(cheerCard(s.teams[w], s.totals[w], s.totals[1 - w]));
+    box.classList.add("on");
+    cheerTimer = setTimeout(hide, 9000);
+  } else if (last && last.winner !== null && (w === null || more < 0) && String(s.sakkat) === String(last.sakkat)) hide();
+  last = s;
+}
+
+function render(s) {
+  const wrap = $("#wrap"), mid = $("#mid"), buy = s.buy;
+  [".a", ".b"].forEach((c, i) => {
+    const side = $(c), score = $(".score", side), num = $("b", score);
+    $(".tag", side).classList.toggle("on", !!buy && buy.team === i);
+    $(".name", side).textContent = s.teams[i];
+    if (num.textContent !== String(s.totals[i])) {
+      if (num.textContent) { score.classList.remove("pop"); void score.offsetWidth; score.classList.add("pop"); }
+      num.textContent = s.totals[i];
+    }
+    $(".pips", score)?.remove();
+    const n = s.show_sakkat ? Math.min(s.sakkat[i], 5) : 0;
+    score.classList.toggle("has", n > 0);
+    if (n) { const p = el("pips", ""); for (let k = 0; k < n; k++) p.append(document.createElement("i")); score.append(p); }
+  });
+  const key = JSON.stringify(buy && [buy.type, buy.suit]);
+  if (key !== midKey) {
+    midKey = key;
+    mid.replaceChildren();
+    if (!buy) for (const k in SUIT) { const e = sym(k); e.classList.add("idle"); mid.append(e); }
+    else {
+      mid.append(el("", TYPE[buy.type] + (buy.suit ? " " + SUIT[buy.suit][0] : "")));
+      if (buy.suit) mid.append(sym(buy.suit));
+    }
+    mid.classList.remove("in"); void mid.offsetWidth; mid.classList.add("in");
+  }
+  // الأسماء الطويلة: الشريط يطول إلى حد، وبعده يصغر الخط بدل ما يخرج عن الشاشة
+  const names = document.querySelectorAll(".name");
+  let size = 31;
+  const fit = () => names.forEach((n) => (n.style.fontSize = size + "px"));
+  fit();
+  while ($("#bar").offsetWidth > 1500 && size > 18) { size--; fit(); }
+  wrap.style.top = s.top + "px";
+  wrap.style.transform = `scale(${Math.min(s.scale / 100, 1880 / $("#bar").offsetWidth)})`;
+  wrap.style.visibility = "visible";
+}
+
+async function tick() {
+  try {
+    const r = await fetch("/api/overlay/" + location.pathname.split("/").pop() + (version === null ? "" : "?v=" + version), { signal: AbortSignal.timeout(5000) });
+    if (r.status === 200) { const s = await r.json(); render(s); cheer(s); version = s.version; }
+  } catch { /* انقطع الاتصال: يبقى آخر عرض ونحاول من جديد */ }
+  setTimeout(tick, 500);
+}
+Promise.all([700, 900].map((w) => document.fonts.load(w + ' 31px Thmanyah', "ا"))).catch(() => {}).then(tick);
+</script>
+</body>
+</html>

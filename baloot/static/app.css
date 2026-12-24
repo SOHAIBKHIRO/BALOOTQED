@@ -1,0 +1,113 @@
+:root { --bg: #222651; --line: rgba(255,255,255,.18); --orange: #ff9566; --blue: #7aadff; --gold: #ffcb2e; }
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body { font-family: Thmanyah, "Segoe UI", sans-serif; line-height: 1.75; color: #fff; min-height: 100dvh;
+  background: radial-gradient(60% 26% at 50% 0, #6b4347 0, transparent), var(--bg) fixed; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 1px solid var(--line); background: rgba(255,255,255,.08); border-radius: 14px;
+  min-height: 48px; padding: 6px 16px; font-weight: 700; touch-action: manipulation; }
+button:active { transform: scale(.97); }
+button:disabled { opacity: .35; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.main { background: linear-gradient(180deg, #ffa070, #fb746c); border-color: transparent; color: #2a1531; font-weight: 800; }
+.danger { background: rgba(255,80,90,.18); border-color: #ff7680; }
+input:not([type=range],[type=checkbox]) { width: 100%; height: 52px; font-size: 18px; border-radius: 14px;
+  border: 1px solid var(--line); background: rgba(255,255,255,.08); padding: 0 14px; }
+#login { max-width: 340px; margin: 12vh auto 0; padding: 0 16px; display: grid; gap: 14px; text-align: center; }
+#login label { text-align: start; }
+#app { max-width: 520px; margin: auto; padding: 12px 16px 100px; }
+nav { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 4px; padding: 4px; border-radius: 16px; background: rgba(0,0,0,.25); }
+nav a { color: #cfd4f5; text-decoration: none; text-align: center; white-space: nowrap; padding: 8px 4px; border-radius: 12px; font-weight: 700; }
+nav a.on { background: rgba(255,255,255,.16); color: #fff; }
+section { padding-top: 16px; }
+#settings { display: grid; gap: 10px; margin-bottom: 24px; }
+label { display: grid; gap: 6px; font-weight: 600; }
+.check { display: flex; align-items: center; gap: 10px; }
+.check input { width: 22px; height: 22px; }
+input[type=range] { width: 100%; accent-color: var(--orange); height: 32px; }
+.card { margin-top: 16px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; display: grid; gap: 10px; }
+
+#score { padding-bottom: 60px; }
+.bar { display: flex; justify-content: space-between; }
+.bar button, #undoRound { min-height: 44px; }
+.row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
+#types { margin-top: 14px; }
+#types button { height: 62px; font-size: 22px; font-weight: 800; }
+.sel { background: var(--orange) !important; color: #2a1531; border-color: transparent; }
+#step { height: 104px; padding-top: 12px; text-align: center; }
+#step p { font-size: 14px; color: #cfd4f5; margin-bottom: 4px; }
+#step .row button { min-height: 58px; padding: 2px 6px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; }
+.done { display: flex; align-items: center; justify-content: center; gap: 10px; height: 70px; padding: 0 16px;
+  border: 1px solid rgba(255,203,46,.4); border-radius: 14px; color: var(--gold); font-weight: 800; font-size: 22px; white-space: nowrap; }
+.done .sym { font-size: 26px; line-height: 1; }
+.done .team { overflow: hidden; text-overflow: ellipsis; }
+.sym { font-family: "Segoe UI Symbol", "Apple Symbols", sans-serif; }
+.red { color: #ff7680; }
+/* نفس أعمدة #entry، فكل فريق ونقاطه فوق مربعه بالضبط */
+.totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; text-align: center; margin: 16px 0 20px; }
+.totals > div { min-width: 0; }
+/* خانة الكتابة تقص نقاط الحروف في بعض المتصفحات، فالاسم يظهر كنص عادي والخانة تطلع وقت الكتابة بس */
+.nm { position: relative; z-index: 1; height: 44px; margin-inline: -14px; font-size: 22px; font-weight: 700; }
+.nm span { display: block; line-height: 44px; padding: 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#score .name { position: absolute; inset: 0; height: 44px; font-size: 22px; font-weight: 700; text-align: center; padding: 0 6px;
+  opacity: 0; cursor: pointer; }
+#score .name:focus { opacity: 1; cursor: text; }
+.nm:focus-within span { visibility: hidden; }
+.totals strong { display: block; font-size: min(60px, 15.5vw); line-height: 1.15; font-weight: 900; font-variant-numeric: tabular-nums; text-shadow: 0 4px 0 rgba(0,0,0,.35); }
+.totals .b { color: var(--blue); grid-column: 3; }
+#entry { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+#entry input { height: 72px; font-size: 30px; font-weight: 800; text-align: center; padding: 0; }
+#entry button { font-size: 26px; font-weight: 900; }
+
+#sheet { position: fixed; inset: auto 0 0; margin: auto; max-width: 520px; z-index: 5; border-radius: 28px 28px 0 0;
+  border: 1px solid var(--line); border-bottom: 0; background: rgba(30,34,76,.6); backdrop-filter: blur(9px); -webkit-backdrop-filter: blur(9px); }
+#sheet .top { display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center; height: 56px; padding: 0 12px; }
+#undoRound { justify-self: start; }
+#handle { height: 56px; background: none; border: 0; font-size: 28px; line-height: 1; }
+#handle span { display: inline-block; transition: transform .25s; }
+#sheet.open #handle span { transform: rotate(180deg); }
+#log { height: clamp(92px, 100dvh - 604px, 28dvh); overflow-y: auto; transition: height .25s; padding: 0 12px; scrollbar-width: none; }
+#sheet.open #log { height: 56dvh; }
+.line { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; gap: 6px; width: 100%; text-align: center; }
+button.line { border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; padding: 6px 4px; min-height: 54px; }
+.line > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.line .n { font-size: 21px; font-weight: 800; }
+.line .buy { font-size: 18px; font-weight: 800; }
+.line .buy .sym { font-size: 26px; line-height: 1; }
+.head { color: var(--gold); font-weight: 800; padding: 4px; position: sticky; top: 0; background: #262a58; }
+.empty { text-align: center; padding: 30px; color: #cfd4f5; }
+
+/* مثبتة من النص مو من الطرف، فالشريط يبقى بالوسط مهما كان الحجم أو المتصفح */
+#preview { aspect-ratio: 16/9; overflow: hidden; overflow: clip; direction: ltr; border-radius: 14px; border: 1px solid var(--line); position: relative;
+  margin: 8px 0 20px; background: linear-gradient(135deg, #4d6a5c, #2d3b39); }
+#preview iframe { position: absolute; left: 50%; top: 0; width: 1920px; max-width: none; height: 1080px; margin-left: -960px; border: 0;
+  transform-origin: 50% 0; pointer-events: none; }
+.copy { display: flex; gap: 8px; align-items: center; margin: 8px 0 14px; }
+.copy code { flex: 1; padding: 12px; border-radius: 12px; background: rgba(0,0,0,.3); overflow-x: auto; user-select: all; }
+.locked { user-select: none; pointer-events: none; }
+.locked code, .locked span { filter: blur(6px); }
+.locked code { user-select: none; overflow: hidden; }
+.locked span { padding: 10px 18px; border-radius: 14px; background: var(--orange); }
+body:not(.guest) .guest, body.guest .member { display: none !important; }
+ol { padding-inline-start: 22px; line-height: 2; }
+#phone { margin-top: 14px; }
+dialog { margin: auto; width: min(92vw, 420px); border: 1px solid var(--line); border-radius: 20px; background: #2a2f63; color: #fff; padding: 18px; }
+dialog::backdrop { background: rgba(0,0,0,.6); }
+#cheer { width: min(92vw, 400px); padding: 0; border: 0; background: none; overflow: visible; font-size: min(3.4vw, 14px); }
+#cheer .row { margin-top: 16px; }
+#cheer button { font-size: 17px; padding: 6px; }
+dialog form { display: grid; gap: 12px; }
+dialog .row button { padding: 4px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#toast { position: fixed; top: 14px; inset-inline: 16px; margin: auto; max-width: 420px; width: fit-content; padding: 10px 18px; border-radius: 14px;
+  background: #fff; color: #222651; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 9; }
+#toast.on { opacity: 1; }
+#toast.bad { background: #ff7680; color: #2a0c12; }
+@media (max-height: 730px) { /* جوال قصير: نضغط الشاشة عشان النشرة ما تغطي «سجّل» */
+  #score { padding-top: 10px; }
+  #types button { height: 54px; }
+  #step { height: 92px; padding-top: 6px; }
+  .totals { margin: 4px 0 8px; }
+  .totals strong { font-size: 48px; }
+  #log { height: max(92px, 100dvh - 544px); }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
