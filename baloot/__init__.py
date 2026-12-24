@@ -1,1 +1,1 @@
-"""نشرة البلوت: قيد حي من الجوال وشريط للبث في OBS."""
+"""Baloot scoreboard: live scoring from a phone and a score bar for OBS."""

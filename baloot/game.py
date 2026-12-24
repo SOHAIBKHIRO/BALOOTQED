@@ -1,4 +1,4 @@
-"""منطق النشرة: المشترى، الجولات، المجموع، الصكات، التراجع."""
+"""Scoring rules: bids ("buy"), rounds, totals, games ("sakka") and undo."""
 import copy
 import uuid
 
@@ -6,11 +6,11 @@ TYPES = ("sun", "hokm", "ashkal")
 SUITS = ("spade", "heart", "diamond", "club")
 UNDO_LIMIT = 60
 DEFAULT_TEAMS = ("الفريق الأول", "الفريق الثاني")
-DEFAULT_TALL = {"scale": 100, "top": 220}   # الشاشة الطولية: تحت شريط التيك توك العلوي
+DEFAULT_TALL = {"scale": 100, "top": 220}   # vertical screens: below TikTok's top bar
 
 
 class GameError(ValueError):
-    """خطأ يُعرض نصه للمستخدم."""
+    """An error whose text is shown to the user."""
 
 
 def new_state():
@@ -43,7 +43,7 @@ def winner(state):
 
 def public(state):
     out = {k: v for k, v in state.items() if k not in ("undo", "seen")}
-    out.setdefault("tall", dict(DEFAULT_TALL))     # حسابات قديمة قبل الشاشة الطولية
+    out.setdefault("tall", dict(DEFAULT_TALL))     # accounts saved before the vertical layout existed
     out.update(totals=totals(state), winner=winner(state), can_undo=bool(state["undo"]))
     return out
 
@@ -101,7 +101,7 @@ def _settings(state, d):
 
 
 def adopt(state, guest):
-    """ينقل نشرة الضيف للحساب إذا كان الحساب ما فيه نشرة شغالة. يرجع نفس الحالة إذا ما انتقل شي."""
+    """Move a guest game into an account with no running game. Returns the same state if nothing moved."""
     empty = not state["rounds"] and not state["buy"]
     used = guest["rounds"] or guest["buy"] or guest["teams"] != list(DEFAULT_TEAMS)
     if not empty or not used:
@@ -111,10 +111,10 @@ def adopt(state, guest):
 
 
 def apply(state, action):
-    """يرجع حالة جديدة، ولا يغيّر القديمة إذا صار خطأ."""
+    """Return a new state. The old one is left untouched on error."""
     s = copy.deepcopy(state)
     rid = action.get("rid")
-    if rid and rid in s["seen"]:      # نفس الطلب وصل مرتين بسبب الشبكة
+    if rid and rid in s["seen"]:      # the same request arrived twice over a bad connection
         return s
     kind = action.get("action")
     before = copy.deepcopy(s["rounds"])
@@ -122,11 +122,11 @@ def apply(state, action):
     if kind == "undo":
         if not s["undo"]:
             raise GameError("ما فيه شي تتراجع عنه")
-        while s["undo"]:              # التراجع للنشرة بس، ما يغيّر مشترى موجود ولا الأسماء
+        while s["undo"]:              # undo affects rounds only, never the current bid or the names
             s["rounds"] = s["undo"].pop()["rounds"]
             if s["rounds"] != before:
                 break
-        # «سجّل» نقل المشترى من فوق للجولة، فإذا انشالت الجولة يبقى مشتراها وما يضيع
+        # Adding a round moved the bid into it, so removing that round brings the bid back
         if before and s["rounds"] == before[:-1] and not s["buy"] and not action.get("keep_buy"):
             s["buy"] = before[-1]["buy"]
     elif kind == "settings":
@@ -148,7 +148,7 @@ def apply(state, action):
             r["pts"], r["buy"] = _pts(action.get("pts")), _buy(action.get("buy"))
         elif kind == "delete":
             s["rounds"].remove(_round(s, action.get("id")))
-        elif kind == "new":           # صكة جديدة في أي وقت، وتنحسب لو فيها فائز
+        elif kind == "new":           # a new game at any time; the current one counts if it has a winner
             w = winner(s)
             if w is not None:
                 s["sakkat"][w] += 1
@@ -165,7 +165,7 @@ def apply(state, action):
             raise GameError("طلب غير معروف")
         if kind in ("new", "finish"):
             s["teams"] = list(DEFAULT_TEAMS)
-        if kind in ("new", "finish", "reset"):   # بداية نظيفة: ما يرجع للي قبلها
+        if kind in ("new", "finish", "reset"):   # clean start: no undo into the previous game
             s["undo"] = []
         elif s["rounds"] != before:
             s["undo"] = (s["undo"] + [{"rounds": before}])[-UNDO_LIMIT:]

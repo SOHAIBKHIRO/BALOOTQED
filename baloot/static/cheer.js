@@ -1,4 +1,4 @@
-/* بطاقة الفوز: جائزة واسم الفريق الفائز ونتيجته */
+/* Winner card: trophy, winning team and final score */
 const TROPHY = `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gold" x1="0" x2="1">
 <stop offset="0" stop-color="#f0a92b"/><stop offset=".4" stop-color="#ffe9a3"/><stop offset="1" stop-color="#e2901a"/></linearGradient></defs>
 <path d="M27 19H11c0 20 8 31 23 33M73 19h16c0 20-8 31-23 33" fill="none" stroke="url(#gold)" stroke-width="6" stroke-linecap="round"/>

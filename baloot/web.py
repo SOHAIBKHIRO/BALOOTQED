@@ -1,4 +1,4 @@
-"""الموقع: الحسابات، ونشرة الزائر، وواجهات القيد والبث."""
+"""Web app: accounts, guest games, and the scoring and stream endpoints."""
 import hashlib
 import json
 import logging
@@ -20,12 +20,12 @@ from .store import NameTaken, Store
 ROOT = Path(__file__).resolve().parent.parent
 FONT_DIR = Path(__file__).resolve().parent / "static" / "font"
 FONTS = [f"thmanyahsans-{w}.woff2" for w in ("Regular", "Medium", "Bold", "Black")]
-WINDOW = 300          # خمس دقائق لحساب المحاولات الغلط
+WINDOW = 300          # five minutes for counting failed attempts
 log = logging.getLogger("baloot")
 
 
 class Limiter:
-    """يعد المحاولات لكل مفتاح خلال مدة."""
+    """Count attempts per key within a time window."""
 
     def __init__(self):
         self.hits, self.lock = {}, threading.Lock()
@@ -42,7 +42,7 @@ class Limiter:
 
     def add(self, key):
         with self.lock:
-            if len(self.hits) > 5000:      # لا تكبر الذاكرة بلا حد
+            if len(self.hits) > 5000:      # keep memory bounded
                 self.hits = {k: v for k, v in self.hits.items() if time.time() - v[-1] < 3600}
             self.hits.setdefault(key, []).append(time.time())
 
@@ -87,19 +87,19 @@ def data_path(data_dir=None):
 def create_app(data_dir=None):
     data = data_path(data_dir)
     hosted = bool(os.environ.get("RENDER"))
-    signup_code = os.environ.get("SIGNUP_CODE", "").strip()   # اختياري: ما يسجل إلا اللي معه الرمز
+    signup_code = os.environ.get("SIGNUP_CODE", "").strip()   # optional: only people with the code can sign up
     store = open_store(data)
 
-    # ملفات الخط ما تنرفع مع الكود: إذا كانت على الجهاز ننسخها للقاعدة، والموقع يعرضها من القاعدة
+    # Font files are not in the repository: local copies are saved to the database and served from there
     for name in FONTS:
         if (FONT_DIR / name).is_file():
             store.add_file(name, (FONT_DIR / name).read_bytes())
     fonts = {}
 
-    users, tokens = {}, {}            # آخر حالة لكل حساب في الذاكرة، عشان الشريط ما يسأل القاعدة كل نصف ثانية
+    users, tokens = {}, {}            # latest state of each account, so the overlay does not query the database twice a second
     locks, guard = {}, threading.Lock()
     limits = Limiter()
-    hashing = threading.Semaphore(2)  # التشفير ياخذ ذاكرة، فلا يشتغل منه كثير مع بعض
+    hashing = threading.Semaphore(2)  # hashing uses a lot of memory, so limit how many run at once
     dummy = generate_password_hash(secrets.token_hex(8))
 
     app = Flask(__name__, static_folder="static")
@@ -119,7 +119,7 @@ def create_app(data_dir=None):
             return None
 
     def change(uid, fn):
-        """يطبق fn على نشرة الحساب ويحفظها. يرجع النشرة الجديدة، أو None إذا تعذر الحفظ."""
+        """Apply fn to the account's game and save it. Returns the new state, or None if it could not be saved."""
         with guard:
             lock = locks.setdefault(uid, threading.Lock())
         with lock:
@@ -129,14 +129,14 @@ def create_app(data_dir=None):
                 new = fn(old)
                 try:
                     saved = new["version"] == old["version"] or store.save(uid, old["version"], new)
-                except Exception:     # ما ندري انحفظت أو لا: نقرأ من القاعدة في المرة الجاية
+                except Exception:     # unknown whether it was saved: read from the database next time
                     users.pop(uid, None)
                     raise
                 if saved:
                     user["state"] = new
                     remember(user)
                     return new
-                users.pop(uid, None)  # نسخة ثانية من السيرفر حفظت قبلنا: نقرأ الأحدث ونعيد
+                users.pop(uid, None)  # another server instance saved first: reload and retry
 
     def remember(user):
         with guard:
@@ -155,7 +155,7 @@ def create_app(data_dir=None):
                 remember(user)
         return user
 
-    def stamp(user):                  # تتغير مع كلمة السر، فتطلع الأجهزة القديمة
+    def stamp(user):                  # changes with the password, which signs out other devices
         return hashlib.sha256(user["pw_hash"].encode()).hexdigest()[:20]
 
     def current():
@@ -202,7 +202,7 @@ def create_app(data_dir=None):
     @app.errorhandler(store.error)
     def db_down(e):
         code = getattr(e, "code", None)
-        if isinstance(code, int):     # أخطاء HTTP العادية مثل 404
+        if isinstance(code, int):     # ordinary HTTP errors such as 404
             return fail("غير موجود" if code == 404 else "طلب غير صحيح", code)
         log.exception("request failed")
         return fail("تعذر الحفظ الحين، حاول مرة ثانية", 503)
@@ -301,7 +301,7 @@ def create_app(data_dir=None):
             return fail("اسم المستخدم أو كلمة المرور غلط", 401)
         limits.clear(("name", key))
         cached = users.get(user["id"])
-        if cached:                    # الحالة اللي في الذاكرة هي الأحدث، نحدّث كلمة السر بس
+        if cached:                    # the cached state is the latest, so update only the password hash
             cached["pw_hash"] = user["pw_hash"]
             user = cached
         else:
@@ -357,7 +357,7 @@ def create_app(data_dir=None):
 
     @app.post("/api/guest")
     def guest():
-        """نشرة الزائر بدون حساب: تنحفظ في متصفحه موقّعة، والسيرفر يحسب بس وما يخزن شي."""
+        """Guest game: signed and kept in the browser. The server computes it and stores nothing."""
         b = body()
         s = read_guest(b) if b.get("token") else game.new_state()
         if s is None:
@@ -373,7 +373,7 @@ def create_app(data_dir=None):
 
 
 def lan_ip():
-    """عنوان الجهاز على الشبكة المحلية (لا يرسل أي بيانات)."""
+    """This machine's address on the local network (sends no data)."""
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
         try:
             s.connect(("192.0.2.1", 80))

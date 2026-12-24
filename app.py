@@ -1,4 +1,4 @@
-"""نقطة التشغيل: python app.py"""
+"""Entry point: python app.py"""
 from baloot.cli import main
 
 if __name__ == "__main__":

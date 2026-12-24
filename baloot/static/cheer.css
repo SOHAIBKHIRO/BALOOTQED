@@ -1,4 +1,4 @@
-/* بطاقة الفوز: نفسها في البث وشاشة الحكم، والمقاسات بـ em عشان تكبر وتصغر مع حجم الخط */
+/* Winner card, shared by the stream and the referee screen. Sized in em so it scales with the font size */
 .cheer { position: relative; overflow: hidden; width: 30em; max-width: 100%; padding: 1.4em 1.6em 1.6em; text-align: center; color: #fff;
   border-radius: 1.6em; border: 2px solid rgba(255,216,107,.55); background: linear-gradient(180deg, #2b3563, #141a33);
   box-shadow: 0 1.2em 3em rgba(0,0,0,.55); animation: cheer-in .6s cubic-bezier(.2,1.5,.4,1) both; }

@@ -12,7 +12,7 @@ html, body { background: transparent; overflow: hidden; width: 100%; height: 100
 body { font-family: Thmanyah, "Segoe UI", sans-serif; color: #fff; }
 #wrap { position: absolute; inset-inline: 0; display: flex; justify-content: center;
   transform-origin: top center; visibility: hidden; }
-/* الجانبان متساويان دائماً: أطول اسم يحدد عرض الاثنين، فيبقى الوسط في النص */
+/* Both sides are always equal: the longer name sets the width, so the middle stays centered */
 #bar { display: grid; grid-template-columns: minmax(400px, 1fr) 250px minmax(400px, 1fr);
   width: max-content; height: 84px; padding: 10px; border-radius: 20px;
   background: linear-gradient(180deg, rgba(44,64,84,.8), rgba(27,41,55,.8));
@@ -47,7 +47,7 @@ body { font-family: Thmanyah, "Segoe UI", sans-serif; color: #fff; }
 #cheer.on { opacity: 1; visibility: visible; }
 #cheer.out .cheer { animation: cheer-out .5s ease-in both; }
 @keyframes cheer-out { 35% { transform: scale(1.08); } to { transform: scale(.4); } }
-/* شاشة طولية (تيك توك): الاسم فوق نقاطه، والمشترى بالنص، وكل شي أكبر عشان ينقرا من الجوال */
+/* Vertical screens (TikTok): name above score, bid in the middle, everything larger for phones */
 @media (orientation: portrait) {
   #bar { grid-template-columns: 1fr 236px 1fr; width: 900px; height: 190px; padding: 12px; border-radius: 28px; }
   .side, .side.b { flex-direction: column; justify-content: center; gap: 2px; padding: 0 10px 12px; position: relative; min-width: 0; }
@@ -79,7 +79,7 @@ const sym = (k) => el("s" + (k === "heart" || k === "diamond" ? " red" : ""), SU
 const portrait = matchMedia("(orientation: portrait)");
 let version = null, midKey = null, last = null, cheerTimer;
 
-function cheer(s) { // تنبثق لحظة الفوز ومع كل نشرة بعده، وتختفي لو الحكم تراجع عن الرقم
+function cheer(s) { // shown on a win and after every later round, hidden if the referee undoes the score
   const box = $("#cheer"), w = s.winner;
   const hide = () => { clearTimeout(cheerTimer); box.classList.replace("on", "out"); };
   const more = last ? s.rounds.length - last.rounds.length : 0;
@@ -119,7 +119,7 @@ function render(s) {
     }
     mid.classList.remove("in"); void mid.offsetWidth; mid.classList.add("in");
   }
-  // الأسماء الطويلة: الشريط يطول إلى حد، وبعده يصغر الخط بدل ما يخرج عن الشاشة
+  // Long names: the bar grows up to a limit, then the font shrinks to keep it on screen
   const names = document.querySelectorAll(".name");
   const tall = portrait.matches, bar = $("#bar"), place = tall ? s.tall : s;
   let size = tall ? 40 : 31;
@@ -138,7 +138,7 @@ async function tick() {
   try {
     const r = await fetch("/api/overlay/" + location.pathname.split("/").pop() + (version === null ? "" : "?v=" + version), { signal: AbortSignal.timeout(5000) });
     if (r.status === 200) { const s = await r.json(); render(s); cheer(s); version = s.version; }
-  } catch { /* انقطع الاتصال: يبقى آخر عرض ونحاول من جديد */ }
+  } catch { /* connection lost: keep the last view and try again */ }
   setTimeout(tick, 500);
 }
 Promise.all([700, 900].map((w) => document.fonts.load(w + ' 31px Thmanyah', "ا"))).catch(() => {}).then(tick);

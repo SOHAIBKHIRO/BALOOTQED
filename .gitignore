@@ -1,14 +1,14 @@
-# بيئة بايثون
+# Python environment
 .venv/
 __pycache__/
 .pytest_cache/
 
-# بيانات محلية وأسرار
+# Local data and secrets
 data/
 .env
 
-# ملفات الخط لها رخصتها، وتنحفظ في قاعدة البيانات
+# Font files have their own license and are stored in the database
 baloot/static/font/
 
-# ملاحظات ونسخ خاصة بصاحب المشروع
+# Private notes and backups
 _local/

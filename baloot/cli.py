@@ -1,4 +1,4 @@
-"""تشغيل السيرفر وأوامر الإدارة."""
+"""Server start and admin commands."""
 import getpass
 import logging
 import os
@@ -14,7 +14,7 @@ from .web import create_app, data_path, lan_ip, name_key, open_store
 
 
 def reset_password(name):
-    """python app.py reset-password <الاسم> — كلمة سر جديدة لحساب نسيها صاحبه."""
+    """python app.py reset-password <name>: set a new password for a locked-out user."""
     store = open_store(data_path())
     user = store.by_name(name_key(" ".join(name.split())))
     if not user:
@@ -25,7 +25,7 @@ def reset_password(name):
 
 
 def check_db():
-    """python app.py check-db — يتأكد إن رابط Neon يشتغل. الرابط ما يظهر وقت لصقه ولا ينحفظ."""
+    """python app.py check-db: test the database URL. The pasted value is hidden and never saved."""
     url = os.environ.get("DATABASE_URL") or getpass.getpass("Neon connection string (hidden): ")
     try:
         store = Store(url=url.strip())

@@ -13,7 +13,7 @@ PW = "secret-pass-1"
 
 @pytest.fixture
 def make(tmp_path, monkeypatch):
-    """ينشئ السيرفر على ملف مؤقت، أو على Postgres إذا فيه TEST_DATABASE_URL (قاعدة تجارب فقط)."""
+    """Create the app on a temporary file, or on Postgres if TEST_DATABASE_URL is set (test database only)."""
     for k in ("DATABASE_URL", "RENDER", "SIGNUP_CODE", "BALOOT_SECRET"):
         monkeypatch.delenv(k, raising=False)
     url = os.environ.get("TEST_DATABASE_URL")
@@ -76,8 +76,8 @@ def test_winner_when_play_continues(client):
     assert act(client, "add", pts=[151, 100])["winner"] is None
     assert act(client, "add", pts=[1, 0])["winner"] == 0        # 152 - 100
     assert act(client, "add", pts=[0, 51])["winner"] == 0       # 152 - 151
-    assert act(client, "add", pts=[0, 1])["winner"] is None     # 152 - 152 تعادل
-    assert act(client, "add", pts=[2, 9])["winner"] == 1        # الاثنين فوقها: الأعلى
+    assert act(client, "add", pts=[0, 1])["winner"] is None     # 152 - 152 is a tie
+    assert act(client, "add", pts=[2, 9])["winner"] == 1        # both past the limit: higher score wins
     assert act(client, "add", pts=[20, 0])["winner"] == 0
 
 
@@ -98,12 +98,12 @@ def test_undo_only_touches_rounds(client):
 def test_undo_keeps_buy(client):
     act(client, "buy", buy=HOKM)
     act(client, "add", pts=[5, 6])
-    s = act(client, "undo")                      # رقم غلط: المشترى يبقى فوق
+    s = act(client, "undo")                      # wrong score: the bid comes back
     assert s["rounds"] == [] and s["buy"] == HOKM
     s = act(client, "add", pts=[6, 5])
     assert s["rounds"][0]["buy"] == HOKM and s["buy"] is None
     act(client, "edit", id=s["rounds"][0]["id"], pts=[9, 5], buy=HOKM)
-    assert act(client, "undo")["buy"] is None    # التراجع عن تعديل ما يطلّع مشترى
+    assert act(client, "undo")["buy"] is None    # undoing an edit does not restore a bid
     assert act(client, "undo", keep_buy=True)["buy"] is None
 
 
@@ -126,7 +126,7 @@ def test_new_sakka(client):
     act(client, "add", pts=[160, 0])
     assert act(client, "new")["sakkat"] == [1, 0]
     act(client, "add", pts=[5, 0])
-    s = act(client, "undo")                # يتراجع داخل الصكة الجديدة بس
+    s = act(client, "undo")                # undo stays within the new game
     assert s["totals"] == [0, 0] and s["sakkat"] == [1, 0] and not s["can_undo"]
 
 
@@ -236,7 +236,7 @@ def test_db_failure_then_retry(make, monkeypatch):
     real, calls = web.Store.save, []
 
     def flaky(self, *a):
-        real(self, *a)                 # انحفظت، بس انقطع الاتصال قبل الرد
+        real(self, *a)                 # saved, but the connection dropped before the reply
         if not calls:
             calls.append(1)
             raise self.error("lost connection")

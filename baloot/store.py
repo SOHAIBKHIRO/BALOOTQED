@@ -1,4 +1,4 @@
-"""حفظ الحسابات والنشرات: Postgres (مثل Neon) إذا فيه DATABASE_URL، وإلا ملف SQLite على الجهاز."""
+"""Storage for accounts and games: Postgres when DATABASE_URL is set, otherwise a local SQLite file."""
 import base64
 import json
 import sqlite3
@@ -19,7 +19,7 @@ class NameTaken(Exception):
 
 
 class PgPool:
-    """اتصالات Postgres قليلة يعاد استخدامها. القديم يُرمى، لأن Neon تقفل الاتصال وقت الفراغ."""
+    """A small pool of Postgres connections. Old ones are dropped because Neon closes idle connections."""
     MAX_IDLE, KEEP = 60, 4
 
     def __init__(self, url):
@@ -78,7 +78,7 @@ class Store:
         self._run(FILES)
 
     def _run(self, sql, args=(), fetch=False):
-        """يرجع أول صف إذا fetch، وإلا عدد الصفوف اللي تغيرت."""
+        """Return the first row if fetch is set, otherwise the number of changed rows."""
         if self.pg:
             return self.pg.run(sql, args, fetch)
         with self.lock, self.db:
@@ -116,7 +116,7 @@ class Store:
         return self.by_name(key)
 
     def save(self, uid, old_version, state):
-        """يحفظ فقط إذا ما أحد غيّر النشرة من نسخة ثانية للسيرفر. يرجع False إذا تغيرت."""
+        """Save only if no other server instance changed the game first. Returns False if one did."""
         return self._run("UPDATE baloot_users SET version = ?, state = ? WHERE id = ? AND version = ?",
                          (state["version"], json.dumps(state, ensure_ascii=False), uid, old_version)) == 1
 

@@ -1,85 +1,56 @@
-<div dir="rtl">
-
-# نشرة البلوت
+# Baloot Live
 
 [![tests](https://github.com/SOHAIBKHIRO/BALOOTQED/actions/workflows/tests.yml/badge.svg)](https://github.com/SOHAIBKHIRO/BALOOTQED/actions/workflows/tests.yml)
 
-قيد نشرة البلوت من الجوال، مع شريط نتيجة مباشر للبث في OBS، عرضي أو طولي للتيك توك. الحكم يسجل، والمشاهدون يشوفون المشترى والنقاط في نفس اللحظة تقريباً.
+A phone scoreboard for Baloot, the popular Saudi card game, with a live score bar for OBS streams. The referee keeps score on a phone, and viewers see the bid and the points almost instantly, on horizontal streams or vertical TikTok lives.
 
-**الموقع:** https://baloot-live.onrender.com
+**Live site:** https://baloot-live.onrender.com (Arabic interface)
 
-![شريط البث](docs/overlay.png)
+![Stream score bar](docs/overlay.png)
 
-## الواجهات
+## Screenshots
 
-### جوال الحكم
+### Referee's phone
 
-<table>
-  <tr>
-    <th>القيد</th>
-    <th>الفوز بالصكة</th>
-    <th>إعدادات البث</th>
-  </tr>
-  <tr>
-    <td><img src="docs/score.png" width="250" alt="شاشة القيد"></td>
-    <td><img src="docs/winner.png" width="250" alt="بطاقة الفوز في جوال الحكم"></td>
-    <td><img src="docs/obs.png" width="250" alt="اختيار شكل البث ومعاينة الشريط"></td>
-  </tr>
-</table>
+| Scoring | Winner card | Stream settings |
+|:---:|:---:|:---:|
+| <img src="docs/score.png" width="250" alt="Scoring screen"> | <img src="docs/winner.png" width="250" alt="Winner card on the referee's phone"> | <img src="docs/obs.png" width="250" alt="Stream layout options and bar preview"> |
 
-### البث العرضي 1920×1080
+### Horizontal stream (1920×1080)
 
-![بطاقة الفوز على البث العرضي](docs/stream-winner.png)
+![Winner card on a horizontal stream](docs/stream-winner.png)
 
-### البث الطولي 1080×1920 (تيك توك)
+### Vertical stream (1080×1920, TikTok)
 
-<table>
-  <tr>
-    <th>الشريط</th>
-    <th>الفوز بالصكة</th>
-    <th>إعداداته في الموقع</th>
-  </tr>
-  <tr>
-    <td><img src="docs/tall.png" width="250" alt="الشريط على البث الطولي"></td>
-    <td><img src="docs/tall-winner.png" width="250" alt="بطاقة الفوز على البث الطولي"></td>
-    <td><img src="docs/obs-tall.png" width="250" alt="معاينة الشكل الطولي في الموقع"></td>
-  </tr>
-</table>
+| Score bar | Winner card | Settings |
+|:---:|:---:|:---:|
+| <img src="docs/tall.png" width="250" alt="Score bar on a vertical stream"> | <img src="docs/tall-winner.png" width="250" alt="Winner card on a vertical stream"> | <img src="docs/obs-tall.png" width="250" alt="Vertical layout preview"> |
 
-## التقنيات
+## Features
 
-Python وFlask، وPostgres أو SQLite، وواجهات JavaScript وCSS بدون أي إطار عمل.
+- **Fast scoring:** pick the bid (Sun, Hokm or Ashkal), the suit and the buying team, then enter the points.
+- **No account needed:** open the site and start scoring. The game is saved in the browser.
+- **OBS overlay:** each account gets a private link with a transparent background. Size and position are adjustable, with a preview on the site.
+- **Horizontal and vertical:** the same link works at 1920×1080 and 1080×1920, and each layout keeps its own size and position.
+- **Team names:** tap a name to change it, and the stream updates too.
+- **Separate undo:** one button for the bid and one for the rounds. Any round can be edited or deleted.
+- **Winner card:** a trophy with the winner's name appears on the phone and on stream at 152 points. If both teams pass 152, the higher score wins.
+- **Safe on weak connections:** a score that is sent twice after a dropped connection is counted once.
 
-## المزايا
+## Tech stack
 
-- **قيد سريع:** صن وحكم وأشكل، واختيار الشكل والفريق المشتري، ثم النقاط.
-- **بدون حساب:** أي أحد يفتح الموقع ويقيّد على طول، ونشرته تنحفظ في متصفحه.
-- **شريط للبث:** رابط خاص لكل حساب يركب في OBS بخلفية شفافة، وتغيّر حجمه وبعده عن أعلى الشاشة مع معاينة في الموقع.
-- **عرضي وطولي:** نفس الرابط يشتغل على 1920×1080 وعلى 1080×1920 لبث التيك توك، ولكل شكل حجمه ومكانه.
-- **أسماء الفرق:** اضغط على اسم الفريق وغيّره، ويتغير في البث معه.
-- **تراجع منفصل:** الزر العلوي للمشترى والسفلي للنشرة، وتقدر تعدل أو تحذف أي جولة.
-- **بطاقة فوز:** كأس واسم الفائز في شاشة الحكم وفي البث عند الوصول إلى 152. وإذا وصلها الفريقان، الفوز للأعلى.
-- **كمّل أو ابدأ من جديد:** بعد الفوز ابدأ صكة جديدة، أو أغلق البطاقة وكمّل نفس الصكة.
-- **ما تضيع النقاط:** إعادة إرسال نفس الحركة بعد انقطاع الشبكة ما تنحسب مرتين.
+Python, Flask, PostgreSQL or SQLite, and plain JavaScript and CSS with no front-end framework.
 
-## الاستخدام في البث
+## Using it on a stream
 
-1. افتح الموقع، ومن لوحة **OBS** أنشئ حساب. نشرتك الحالية تنتقل معك.
-2. انسخ رابط OBS وأضفه كمصدر **Browser** بمقاس 1920×1080، أو 1080×1920 للبث الطولي.
-3. خل المصدر فوق الكاميرا في الترتيب.
-4. سجّل الدخول بنفس الحساب من جوال الحكم وابدأ القيد.
+1. Open the site and create an account from the **OBS** tab. Your current game moves with you.
+2. Copy the OBS link and add it as a **Browser** source at 1920×1080, or 1080×1920 for a vertical stream.
+3. Place the source above the camera.
+4. Sign in with the same account on the referee's phone and start scoring.
 
-لتغيير حجم الشريط أو مكانه، عدّله من لوحة **OBS** في الموقع واضغط **حفظ**.
+## Running locally
 
-## التشغيل على جهازك
-
-يحتاج Python 3.12 أو أحدث.
-
-**ويندوز:** شغّل `run.bat`، ويفتح الموقع على `http://localhost:8090`.
-
-**أي نظام:**
-
-</div>
+Requires Python 3.12 or later. On Windows, run `run.bat`. On any system:
 
 ```bash
 python -m venv .venv
@@ -88,20 +59,16 @@ pip install -r requirements.txt
 python app.py
 ```
 
-<div dir="rtl">
+The site opens at `http://localhost:8090`, and data is stored in a local SQLite file.
 
-بدون إعدادات، تنحفظ البيانات في ملف SQLite داخل مجلد `data`.
-
-## بنية المشروع
-
-</div>
+## Project structure
 
 ```text
 app.py                 entry point
 baloot/
   game.py              scoring rules, no I/O
   web.py               Flask app: accounts, guests, API
-  store.py             storage: Postgres or SQLite
+  store.py             storage: PostgreSQL or SQLite
   cli.py               server start and admin commands
   static/              referee screen, OBS overlay, winner card
 tests/                 pytest suite
@@ -110,29 +77,21 @@ render.yaml            Render deployment
 run.bat                one-click start on Windows
 ```
 
-<div dir="rtl">
-
-## الاختبارات
-
-</div>
+## Tests
 
 ```bash
 pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-<div dir="rtl">
+GitHub Actions runs the suite on both SQLite and PostgreSQL on every push.
 
-GitHub Actions يشغلها على SQLite وPostgres مع كل رفع.
+## Security and privacy
 
-## الأمان والخصوصية
+- Passwords are hashed with scrypt. The site never asks for an email or phone number.
+- Sign-in attempts are rate limited, and guest games stay in the visitor's browser.
+- OBS links are view only and cannot change the score.
 
-- كلمات المرور تنحفظ مشفرة باتجاه واحد (scrypt)، والموقع ما يطلب إيميل ولا رقم جوال.
-- محاولات الدخول محدودة، ونشرة الزائر تنحفظ في متصفحه بس.
-- رابط OBS للعرض فقط، وما يقدر أحد يعدل النشرة منه.
+## Credits
 
-## الحقوق
-
-الواجهات بخط [ثمانية](https://ask.thmanyah.com/hc/en-001/articles/45993930027281-Thmanyah-Font-for-Everyone)، وحقوقه لشركة ثمانية وله رخصته الخاصة، فملفاته غير مرفقة في المستودع. بدونها يشتغل الموقع بخط الجهاز.
-
-</div>
+The interface uses the [Thmanyah](https://ask.thmanyah.com/hc/en-001/articles/45993930027281-Thmanyah-Font-for-Everyone) typeface, which belongs to Thmanyah and has its own license. The font files are not included, so a local copy falls back to a system font.

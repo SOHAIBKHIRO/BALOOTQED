@@ -40,12 +40,12 @@ async function post(url, body) {
 }
 
 const take = (next) => { if (!S || next.version >= S.version) S = next; };
-/* الزائر بدون حساب: نشرته في متصفحه، والسيرفر يحسبها بس */
+/* Guests: the game lives in the browser and the server only computes it */
 let guest = false, guestToken = null, queue = Promise.resolve();
 const loadToken = () => { try { return localStorage.getItem("guest") || guestToken; } catch { return guestToken; } };
 function saveToken(t) {
   guestToken = t;
-  try { t ? localStorage.setItem("guest", t) : localStorage.removeItem("guest"); } catch { /* تصفح خاص: تبقى في الذاكرة */ }
+  try { t ? localStorage.setItem("guest", t) : localStorage.removeItem("guest"); } catch { /* private browsing: keep it in memory */ }
 }
 async function guestPost(action) {
   try {
@@ -59,10 +59,10 @@ async function guestPost(action) {
 }
 function send(body) {
   if (!guest) return post("/api/action", body);
-  return queue = queue.catch(() => {}).then(() => guestPost(body)); // بالدور، عشان ما تضيع حركة
+  return queue = queue.catch(() => {}).then(() => guestPost(body)); // one at a time, so no action is lost
 }
 
-let pending = null; // نفس الحركة تحتفظ برقمها إذا أعيدت بعد انقطاع، فلا تنحسب مرتين
+let pending = null; // a retried action keeps its id, so it is never counted twice
 async function act(action, data = {}) {
   if (busy) return false;
   busy = true;
@@ -77,7 +77,7 @@ async function act(action, data = {}) {
   } catch (e) {
     if (e.status === 401) showLogin();
     if (e.status) {
-      if (e.status < 500) pending = null; // خطأ السيرفر ممكن يكون بعد الحفظ، فنعيد بنفس الرقم
+      if (e.status < 500) pending = null; // a server error may come after saving, so retry with the same id
       toast(e.message, true);
     }
     else toast("ما وصلت للسيرفر، حاول مرة ثانية", true);
@@ -85,8 +85,8 @@ async function act(action, data = {}) {
   } finally { busy = false; }
 }
 
-/* ---------- القيد ---------- */
-function picker(cur, onChange) { // خطوات المشترى: الشكل (للحكم) ثم الفريق
+/* ---------- Scoring ---------- */
+function picker(cur, onChange) { // bid steps: suit (Hokm only), then team
   if (cur.type === "hokm" && !cur.suit)
     return [h("p", {}, "اختر الشكل"), h("div", { className: "row" }, ...Object.keys(SUIT).map((k) =>
       h("button", { type: "button", onclick: () => onChange({ ...cur, suit: k }) }, sym(k), h("br"), SUIT[k][0])))];
@@ -123,19 +123,19 @@ $("#entry").onsubmit = async (e) => {
     document.activeElement.blur();
   }
 };
-$("#undo").onclick = () => { // للمشترى بس: خطوة لورا أثناء الاختيار، أو إلغاء المشترى المسجل
+$("#undo").onclick = () => { // bid only: step back while choosing, or clear the saved bid
   if (!draft) return act("buy", { buy: null });
   draft = draft.suit ? { type: draft.type } : null;
   renderStep();
 };
-$("#undoRound").onclick = () => act("undo", { keep_buy: !!draft }); // للنشرة بس، وما يقاطع اختيار مشترى جديد
+$("#undoRound").onclick = () => act("undo", { keep_buy: !!draft }); // rounds only, without interrupting a new bid
 const newSakka = () => confirmBox((S.winner === null
   ? "تبدأ صكة جديدة؟ الصكة الحالية ما خلصت، فتنمسح نشرتها وما تنحسب لأحد."
   : `تبدأ صكة جديدة؟ الصكة الحالية تنحسب لفريق ${S.teams[S.winner]}.`) + " وترجع أسماء الفرق للفريق الأول والثاني. ما تقدر تتراجع بعدها.", "ابدأ صكة جديدة",
   () => { draft = null; return act("new"); });
 $("#new").onclick = newSakka;
 
-for (const i of [0, 1]) { // اسم الفريق يتعدل بالضغط عليه
+for (const i of [0, 1]) { // tap a team name to edit it
   const el = $("#n" + i);
   el.onfocus = () => el.select();
   el.onkeydown = (e) => {
@@ -161,7 +161,7 @@ $("#handle").onclick = () => {
   if (!open) setTimeout(showLast, 300);
 };
 
-const showLast = () => { $("#log").scrollTop = $("#log").scrollHeight; }; // آخر جولة دايم ظاهرة
+const showLast = () => { $("#log").scrollTop = $("#log").scrollHeight; }; // keep the latest round in view
 let shown = -1;
 function renderLog() {
   const head = h("div", { className: "line head" }, ...[S.teams[0], "المشترى", S.teams[1]].map((t) => h("span", {}, t)));
@@ -207,10 +207,10 @@ function editRound(r, i) {
   };
 }
 
-/* ---------- شكل الشريط ---------- */
+/* ---------- Bar layout ---------- */
 const F = $("#settings");
-let dirty = false, layout = "wide"; // الرابط واحد: الشريط يعرف شكله من مقاس المصدر، ولكل شكل حجمه ومكانه
-try { if (localStorage.getItem("layout") === "tall") layout = "tall"; } catch { /* تصفح خاص */ }
+let dirty = false, layout = "wide"; // one link: the bar picks its layout from the source size, and each layout has its own scale and position
+try { if (localStorage.getItem("layout") === "tall") layout = "tall"; } catch { /* private browsing */ }
 const place = () => (layout === "tall" ? S.tall : S);
 function drawLayout() {
   const tall = layout === "tall";
@@ -229,14 +229,14 @@ $("#layout").onclick = (e) => {
   const b = e.target.closest("button");
   if (!b || b.dataset.layout === layout) return;
   layout = b.dataset.layout;
-  try { localStorage.setItem("layout", layout); } catch { /* تصفح خاص */ }
+  try { localStorage.setItem("layout", layout); } catch { /* private browsing */ }
   dirty = false;
   drawLayout(); render(); fitPreview();
 };
 drawLayout();
 const outputs = () => { F.so.value = F.scale.value + "%"; F.to.value = F.top.value + "px"; };
 F.oninput = () => { dirty = true; outputs(); };
-for (const r of [F.scale, F.elements.top]) { // سحب الصفحة من فوق المقبض ما يغير قيمته
+for (const r of [F.scale, F.elements.top]) { // scrolling the page over a slider must not change its value
   let before;
   r.addEventListener("pointerdown", () => (before = [r.value, dirty]), true);
   r.addEventListener("pointercancel", () => setTimeout(() => { [r.value, dirty] = before; outputs(); }));
@@ -249,8 +249,8 @@ F.onsubmit = async (e) => {
   }
 };
 
-/* ---------- الفوز ---------- */
-let lastWinner, lastCount = 0; // undefined = أول تحميل، فما تنبثق لفوز قديم
+/* ---------- Winner ---------- */
+let lastWinner, lastCount = 0; // undefined = first load, so an old win does not pop up
 const closeCheer = () => $("#cheer").close();
 function cheer() {
   const w = S.winner, before = lastWinner, count = S.rounds.length, added = count > lastCount;
@@ -259,17 +259,17 @@ function cheer() {
   lastCount = count;
   if (before === undefined || same) return;
   closeCheer();
-  if (w === null || (w === before && !added)) return; // تطلع مع كل نشرة جديدة ما دام فيه فائز
+  if (w === null || (w === before && !added)) return; // shown after every new round while there is a winner
   const card = cheerCard(S.teams[w], S.totals[w], S.totals[1 - w]);
   card.append(h("div", { className: "row" },
     h("button", { type: "button", className: "main", onclick: newSakka }, "صكة جديدة"),
-    h("button", { type: "button", onclick: closeCheer }, "إغلاق"))); // إغلاق = يكملون نفس الصكة
+    h("button", { type: "button", onclick: closeCheer }, "إغلاق"))); // close = keep playing the same game
   $("#cheer").replaceChildren(card);
   $("#cheer").showModal();
   navigator.vibrate?.([120, 60, 220]);
 }
 
-/* ---------- العرض ---------- */
+/* ---------- Rendering ---------- */
 function render() {
   if (!S) return;
   for (const i of [0, 1]) {
@@ -301,7 +301,7 @@ function route() {
   scrollTo(0, 0);
 }
 addEventListener("hashchange", route);
-addEventListener("resize", () => { if (!$("#obs").hidden) fitPreview(); }); // بدون route: شريط العنوان في الجوال يغير المقاس مع السحب
+addEventListener("resize", () => { if (!$("#obs").hidden) fitPreview(); }); // not route(): the mobile address bar resizes the page while scrolling
 
 $("#copy").onclick = async () => {
   try { await navigator.clipboard.writeText($("#url").textContent); toast("انتسخ الرابط"); }
@@ -330,7 +330,7 @@ L.onsubmit = async (e) => {
     const token = loadToken();
     const r = await post(signup ? "/api/signup" : "/api/login", { name: L.elements.name.value, password: L.password.value, code: L.code.value, token });
     if (r.moved) saveToken(null);
-    location.reload(); // بداية نظيفة، فما يبقى شي من حساب سابق
+    location.reload(); // clean start, nothing left from a previous account
   } catch (err) { toast(err.status ? err.message : "ما وصلت للسيرفر", true); btn.disabled = false; }
 };
 $("#logout").onclick = async () => {
@@ -380,7 +380,7 @@ async function start() {
   if (["localhost", "127.0.0.1"].includes(location.hostname))
     $("#phone").replaceChildren("جوال الحكم (على نفس الواي فاي): ", h("b", { dir: "ltr" }, `http://${me.lan}:${location.port}`));
   route();
-  if (guest) { // ما يحتاج تحديث مستمر، بس نخلي السيرفر صاحي ما دامت الصفحة مفتوحة
+  if (guest) { // no polling needed, just keep the server awake while the page is open
     render();
     setInterval(() => { if (!document.hidden) fetch("/healthz").catch(() => {}); }, 5 * 60 * 1000);
   } else if (!loggedIn) { loggedIn = true; tick(); }
