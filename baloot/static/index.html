@@ -78,6 +78,11 @@
       </div>
     </div>
     <div class="member">
+    <h2>شكل البث</h2>
+    <div id="layout" class="row">
+      <button type="button" data-layout="wide">عرضي<small dir="ltr">1920 × 1080</small></button>
+      <button type="button" data-layout="tall">طولي (تيك توك)<small dir="ltr">1080 × 1920</small></button>
+    </div>
     <h2>معاينة الشريط</h2>
     <div id="preview"><iframe title="معاينة الشريط" tabindex="-1"></iframe></div>
     <form id="settings">
@@ -88,8 +93,9 @@
     <h2>رابط OBS</h2>
     <div class="copy"><code id="url" dir="ltr"></code><button id="copy" class="main">نسخ</button></div>
     <ol>
+      <li class="tall">في OBS افتح <b dir="ltr">Settings › Video</b> وخل <b dir="ltr">Base</b> و<b dir="ltr">Output</b> على <b dir="ltr">1080x1920</b>.</li>
       <li>في OBS أضف مصدر <b dir="ltr">Browser</b> والصق الرابط.</li>
-      <li>العرض <b>1920</b> والارتفاع <b>1080</b>.</li>
+      <li>عرض المصدر <b id="ow"></b> وارتفاعه <b id="oh"></b>.</li>
       <li>خل المصدر فوق الكاميرا في الترتيب.</li>
     </ol>
     <p>هذا الرابط لبثك أنت بس. اللي معه الرابط يشوف نشرتك، وما يقدر يعدلها.</p>

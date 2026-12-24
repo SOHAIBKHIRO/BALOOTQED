@@ -209,12 +209,36 @@ function editRound(r, i) {
 
 /* ---------- شكل الشريط ---------- */
 const F = $("#settings");
-let dirty = false;
+let dirty = false, layout = "wide"; // الرابط واحد: الشريط يعرف شكله من مقاس المصدر، ولكل شكل حجمه ومكانه
+try { if (localStorage.getItem("layout") === "tall") layout = "tall"; } catch { /* تصفح خاص */ }
+const place = () => (layout === "tall" ? S.tall : S);
+function drawLayout() {
+  const tall = layout === "tall";
+  document.querySelectorAll("#layout button").forEach((b) => {
+    b.classList.toggle("sel", b.dataset.layout === layout);
+    b.setAttribute("aria-pressed", b.dataset.layout === layout);
+  });
+  $("#preview").classList.toggle("tall", tall);
+  $("#obs li.tall").hidden = !tall;
+  $("#ow").textContent = tall ? 1080 : 1920;
+  $("#oh").textContent = tall ? 1920 : 1080;
+  F.scale.max = tall ? 115 : 180;
+  F.elements.top.max = tall ? 1700 : 1000;
+}
+$("#layout").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (!b || b.dataset.layout === layout) return;
+  layout = b.dataset.layout;
+  try { localStorage.setItem("layout", layout); } catch { /* تصفح خاص */ }
+  dirty = false;
+  drawLayout(); render(); fitPreview();
+};
+drawLayout();
 const outputs = () => { F.so.value = F.scale.value + "%"; F.to.value = F.top.value + "px"; };
 F.oninput = () => { dirty = true; outputs(); };
 F.onsubmit = async (e) => {
   e.preventDefault();
-  if (await act("settings", { teams: S.teams, limit: S.limit, show_sakkat: S.show_sakkat,
+  if (await act("settings", { teams: S.teams, limit: S.limit, show_sakkat: S.show_sakkat, layout,
     scale: +F.scale.value, top: +F.elements.top.value })) {
     dirty = false; render(); toast("انحفظت");
   }
@@ -253,10 +277,13 @@ function render() {
   renderLog();
   cheer();
   if (!dirty) {
-    F.scale.value = S.scale; F.elements.top.value = S.top;
+    F.scale.value = place().scale; F.elements.top.value = place().top;
     outputs();
   }
 }
+const fitPreview = () => {
+  $("#preview iframe").style.transform = `scale(${$("#preview").clientWidth / (layout === "tall" ? 1080 : 1920)})`;
+};
 function route() {
   const id = ["profile", "score", "obs"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "score";
   document.querySelectorAll("#app > section").forEach((s) => (s.hidden = s.id !== id));
@@ -264,7 +291,7 @@ function route() {
   const f = $("#preview iframe");
   if (id === "obs") {
     if (!f.src && !guest) f.src = $("#url").textContent;
-    f.style.transform = `scale(${$("#preview").clientWidth / 1920})`;
+    fitPreview();
   }
   scrollTo(0, 0);
 }

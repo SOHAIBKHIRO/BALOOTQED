@@ -314,3 +314,21 @@ def test_fonts_come_from_the_database(make, tmp_path, monkeypatch):
     assert r.data == data and r.mimetype == "font/woff2" and "max-age" in r.headers["Cache-Control"]
     assert c.get(url, headers={"If-None-Match": r.headers["ETag"]}).status_code == 304
     assert c.get("/static/font/other.woff2").status_code == 404
+
+
+def test_tall_layout_has_its_own_place(client):
+    base = {"teams": ["أ", "ب"], "limit": 152}
+    s = act(client, "settings", **base, scale=80, top=40)
+    assert (s["scale"], s["top"], s["tall"]) == (80, 40, game.DEFAULT_TALL)
+    s = act(client, "settings", **base, layout="tall", scale=110, top=1500)
+    assert (s["scale"], s["top"], s["tall"]) == (80, 40, {"scale": 110, "top": 1500})
+    act(client, "settings", 400, **base, layout="tall", scale=150, top=10)
+    act(client, "settings", 400, **base, scale=100, top=1500)
+
+
+def test_accounts_saved_before_the_tall_layout():
+    old = game.new_state()
+    del old["tall"]
+    assert game.public(old)["tall"] == game.DEFAULT_TALL
+    new = game.apply(old, {"action": "settings", "teams": ["أ", "ب"], "limit": 152, "layout": "tall", "scale": 90, "top": 5})
+    assert new["tall"] == {"scale": 90, "top": 5}

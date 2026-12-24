@@ -45,6 +45,19 @@ body { font-family: Thmanyah, "Segoe UI", sans-serif; color: #fff; }
 #cheer { position: absolute; inset: 0; display: grid; place-items: center; padding-top: 80px; font-size: 24px;
   opacity: 0; visibility: hidden; transition: opacity .5s, visibility .5s; }
 #cheer.on { opacity: 1; visibility: visible; }
+/* شاشة طولية (تيك توك): الاسم فوق نقاطه، والمشترى بالنص، وكل شي أكبر عشان ينقرا من الجوال */
+@media (orientation: portrait) {
+  #bar { grid-template-columns: 1fr 236px 1fr; width: 900px; height: 190px; padding: 12px; border-radius: 28px; }
+  .side, .side.b { flex-direction: column; justify-content: center; gap: 2px; padding: 0 10px 12px; position: relative; min-width: 0; }
+  .name { flex: none; max-width: 100%; }
+  .score { flex: 0 0 82px; width: 150px; height: 82px; border-radius: 18px; font-size: 54px; }
+  .tag { position: absolute; bottom: -42px; width: 132px; height: 46px; font-size: 24px; box-shadow: 0 4px 12px rgba(0,0,0,.35); }
+  #mid { flex-wrap: wrap; align-content: center; gap: 0 12px; font-size: 40px; line-height: 1.4; border-radius: 18px; }
+  #mid > span:first-child:not(.s) { flex: 0 0 100%; text-align: center; }
+  #mid .s { font-size: 54px; }
+  #mid .idle { font-size: 34px; }
+  #cheer { font-size: 30px; padding-top: 0; }
+}
 </style>
 </head>
 <body>
@@ -61,6 +74,7 @@ const TYPE = { sun: "صن", hokm: "حكم", ashkal: "أشكل" };
 const $ = (s, r = document) => r.querySelector(s);
 const el = (cls, text) => { const e = document.createElement("span"); e.className = cls; e.textContent = text; return e; };
 const sym = (k) => el("s" + (k === "heart" || k === "diamond" ? " red" : ""), SUIT[k][1] + "\uFE0E");
+const portrait = matchMedia("(orientation: portrait)");
 let version = null, midKey = null, last = null, cheerTimer;
 
 function cheer(s) { // تنبثق لحظة الفوز ومع كل نشرة بعده، وتختفي لو الحكم تراجع عن الرقم
@@ -104,14 +118,18 @@ function render(s) {
   }
   // الأسماء الطويلة: الشريط يطول إلى حد، وبعده يصغر الخط بدل ما يخرج عن الشاشة
   const names = document.querySelectorAll(".name");
-  let size = 31;
+  const tall = portrait.matches, bar = $("#bar"), place = tall ? s.tall : s;
+  let size = tall ? 40 : 31;
+  const over = () => tall ? [...names].some((n) => n.scrollWidth > n.parentNode.clientWidth - 20) : bar.offsetWidth > 1500;
   const fit = () => names.forEach((n) => (n.style.fontSize = size + "px"));
   fit();
-  while ($("#bar").offsetWidth > 1500 && size > 18) { size--; fit(); }
-  wrap.style.top = s.top + "px";
-  wrap.style.transform = `scale(${Math.min(s.scale / 100, 1880 / $("#bar").offsetWidth)})`;
+  while (over() && size > 18) { size--; fit(); }
+  wrap.style.top = place.top + "px";
+  wrap.style.transform = `scale(${Math.min(place.scale / 100, (tall ? 1040 : 1880) / bar.offsetWidth)})`;
   wrap.style.visibility = "visible";
 }
+
+portrait.onchange = () => { if (last) render(last); };
 
 async function tick() {
   try {

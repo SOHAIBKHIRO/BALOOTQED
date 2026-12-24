@@ -6,6 +6,7 @@ TYPES = ("sun", "hokm", "ashkal")
 SUITS = ("spade", "heart", "diamond", "club")
 UNDO_LIMIT = 60
 DEFAULT_TEAMS = ("الفريق الأول", "الفريق الثاني")
+DEFAULT_TALL = {"scale": 100, "top": 220}   # الشاشة الطولية: تحت شريط التيك توك العلوي
 
 
 class GameError(ValueError):
@@ -20,6 +21,7 @@ def new_state():
         "show_sakkat": False,
         "scale": 100,
         "top": 24,
+        "tall": dict(DEFAULT_TALL),
         "buy": None,
         "rounds": [],
         "sakkat": [0, 0],
@@ -41,6 +43,7 @@ def winner(state):
 
 def public(state):
     out = {k: v for k, v in state.items() if k not in ("undo", "seen")}
+    out.setdefault("tall", dict(DEFAULT_TALL))     # حسابات قديمة قبل الشاشة الطولية
     out.update(totals=totals(state), winner=winner(state), can_undo=bool(state["undo"]))
     return out
 
@@ -90,10 +93,11 @@ def _settings(state, d):
         raise GameError("اكتب اسم الفريقين")
     names = [_name(n) for n in names]
     limit = _int(d.get("limit"), 1, 999, "نهاية الصكة")
-    scale = _int(d.get("scale"), 50, 180, "حجم الشريط")
-    top = _int(d.get("top"), 0, 1000, "بعد الشريط عن الأعلى")
-    state.update(teams=names, limit=limit, scale=scale, top=top,
-                 show_sakkat=bool(d.get("show_sakkat")))
+    tall = d.get("layout") == "tall"
+    scale = _int(d.get("scale"), 50, 115 if tall else 180, "حجم الشريط")
+    top = _int(d.get("top"), 0, 1700 if tall else 1000, "بعد الشريط عن الأعلى")
+    state.update(teams=names, limit=limit, show_sakkat=bool(d.get("show_sakkat")))
+    state.update({"tall": {"scale": scale, "top": top}} if tall else {"scale": scale, "top": top})
 
 
 def adopt(state, guest):

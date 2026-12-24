@@ -82,6 +82,11 @@ button.line { border: 0; border-top: 1px solid var(--line); border-radius: 0; ba
   margin: 8px 0 20px; background: linear-gradient(135deg, #4d6a5c, #2d3b39); }
 #preview iframe { position: absolute; left: 50%; top: 0; width: 1920px; max-width: none; height: 1080px; margin-left: -960px; border: 0;
   transform-origin: 50% 0; pointer-events: none; }
+#preview.tall { aspect-ratio: 9/16; width: min(100%, 250px); margin-inline: auto; }
+#preview.tall iframe { width: 1080px; height: 1920px; margin-left: -540px; }
+#layout { margin: 8px 0 20px; }
+#layout button { min-height: 64px; line-height: 1.5; font-weight: 700; }
+#layout small { display: block; font-weight: 500; opacity: .8; }
 .copy { display: flex; gap: 8px; align-items: center; margin: 8px 0 14px; }
 .copy code { flex: 1; padding: 12px; border-radius: 12px; background: rgba(0,0,0,.3); overflow-x: auto; user-select: all; }
 .locked { user-select: none; pointer-events: none; }
