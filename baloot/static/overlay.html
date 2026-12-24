@@ -45,6 +45,8 @@ body { font-family: Thmanyah, "Segoe UI", sans-serif; color: #fff; }
 #cheer { position: absolute; inset: 0; display: grid; place-items: center; padding-top: 80px; font-size: 24px;
   opacity: 0; visibility: hidden; transition: opacity .5s, visibility .5s; }
 #cheer.on { opacity: 1; visibility: visible; }
+#cheer.out .cheer { animation: cheer-out .5s ease-in both; }
+@keyframes cheer-out { 35% { transform: scale(1.08); } to { transform: scale(.4); } }
 /* شاشة طولية (تيك توك): الاسم فوق نقاطه، والمشترى بالنص، وكل شي أكبر عشان ينقرا من الجوال */
 @media (orientation: portrait) {
   #bar { grid-template-columns: 1fr 236px 1fr; width: 900px; height: 190px; padding: 12px; border-radius: 28px; }
@@ -79,13 +81,14 @@ let version = null, midKey = null, last = null, cheerTimer;
 
 function cheer(s) { // تنبثق لحظة الفوز ومع كل نشرة بعده، وتختفي لو الحكم تراجع عن الرقم
   const box = $("#cheer"), w = s.winner;
-  const hide = () => { clearTimeout(cheerTimer); box.classList.remove("on"); };
+  const hide = () => { clearTimeout(cheerTimer); box.classList.replace("on", "out"); };
   const more = last ? s.rounds.length - last.rounds.length : 0;
   if (last && w !== null && (w !== last.winner || more > 0)) {
     hide();
     box.replaceChildren(cheerCard(s.teams[w], s.totals[w], s.totals[1 - w]));
+    box.classList.remove("out");
     box.classList.add("on");
-    cheerTimer = setTimeout(hide, 9000);
+    cheerTimer = setTimeout(hide, 5000);
   } else if (last && last.winner !== null && (w === null || more < 0) && String(s.sakkat) === String(last.sakkat)) hide();
   last = s;
 }
