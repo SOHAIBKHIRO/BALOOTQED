@@ -236,6 +236,11 @@ $("#layout").onclick = (e) => {
 drawLayout();
 const outputs = () => { F.so.value = F.scale.value + "%"; F.to.value = F.top.value + "px"; };
 F.oninput = () => { dirty = true; outputs(); };
+for (const r of [F.scale, F.elements.top]) { // سحب الصفحة من فوق المقبض ما يغير قيمته
+  let before;
+  r.addEventListener("pointerdown", () => (before = [r.value, dirty]), true);
+  r.addEventListener("pointercancel", () => setTimeout(() => { [r.value, dirty] = before; outputs(); }));
+}
 F.onsubmit = async (e) => {
   e.preventDefault();
   if (await act("settings", { teams: S.teams, limit: S.limit, show_sakkat: S.show_sakkat, layout,
@@ -296,7 +301,7 @@ function route() {
   scrollTo(0, 0);
 }
 addEventListener("hashchange", route);
-addEventListener("resize", () => { if (!$("#obs").hidden) route(); });
+addEventListener("resize", () => { if (!$("#obs").hidden) fitPreview(); }); // بدون route: شريط العنوان في الجوال يغير المقاس مع السحب
 
 $("#copy").onclick = async () => {
   try { await navigator.clipboard.writeText($("#url").textContent); toast("انتسخ الرابط"); }
