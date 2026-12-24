@@ -43,7 +43,7 @@ Python, Flask, PostgreSQL or SQLite, and plain JavaScript and CSS with no front-
 
 ## Using it on a stream
 
-1. Open the site and create an account from the **البث المباشر** (Live Stream) tab. Your current game moves with you.
+1. Open the site and create an account from the **Live Stream** tab. Your current game moves with you.
 2. Copy the OBS link and add it as a **Browser** source at 1920×1080, or 1080×1920 for a vertical stream.
 3. Place the source above the camera.
 4. Sign in with the same account on the referee's phone and start scoring.
