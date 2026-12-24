@@ -34,16 +34,16 @@ A phone scoreboard for Baloot, the popular Saudi card game, with a live score ba
 - **Horizontal and vertical:** the same link works at 1920×1080 and 1080×1920, and each layout keeps its own size and position.
 - **Team names:** tap a name to change it, and the stream updates too.
 - **Separate undo:** one button for the bid and one for the rounds. Any round can be edited or deleted.
-- **Winner card:** a trophy with the winner's name appears on the phone and on stream at 152 points. If both teams pass 152, the higher score wins.
+- **Winner card:** a trophy with the winner's name appears on the phone and on stream at 152 points. On stream it closes by itself after five seconds. If both teams pass 152, the higher score wins.
 - **Safe on weak connections:** a score that is sent twice after a dropped connection is counted once.
 
 ## Tech stack
 
-Python, Flask, PostgreSQL or SQLite, and plain JavaScript and CSS with no front-end framework.
+Python, Flask, PostgreSQL or SQLite, and plain JavaScript and CSS with no front-end framework. All brand colors live in a single file, `theme.css`, shared by the site, the stream bar and the winner card.
 
 ## Using it on a stream
 
-1. Open the site and create an account from the **OBS** tab. Your current game moves with you.
+1. Open the site and create an account from the **البث المباشر** (Live Stream) tab. Your current game moves with you.
 2. Copy the OBS link and add it as a **Browser** source at 1920×1080, or 1080×1920 for a vertical stream.
 3. Place the source above the camera.
 4. Sign in with the same account on the referee's phone and start scoring.
@@ -71,6 +71,7 @@ baloot/
   store.py             storage: PostgreSQL or SQLite
   cli.py               server start and admin commands
   static/              referee screen, OBS overlay, winner card
+    theme.css          brand colors in one place
 tests/                 pytest suite
 docs/                  README screenshots
 render.yaml            Render deployment
