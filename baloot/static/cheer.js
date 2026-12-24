@@ -14,11 +14,11 @@ function cheerCard(team, own, other) {
   w.textContent = team;
   w.classList.toggle("long", team.length > 14);
   card.querySelector(".p").textContent = `${own} مقابل ${other}`;
-  const colors = ["#ffd86b", "#ff9566", "#7aadff", "#fff", "#ff7680"];
+  const colors = ["--highlight", "--accent", "--team-2", "--card-text", "--red"];
   for (let i = 0; i < 26; i++) {
     const c = document.createElement("i");
     c.className = "c";
-    c.style.cssText = `left:${(i * 37) % 100}%;background:${colors[i % 5]};animation-delay:${-(i * 0.71) % 3}s;animation-duration:${2.6 + (i % 5) * 0.35}s`;
+    c.style.cssText = `left:${(i * 37) % 100}%;background:var(${colors[i % 5]});animation-delay:${-(i * 0.71) % 3}s;animation-duration:${2.6 + (i % 5) * 0.35}s`;
     card.querySelector(".rays").after(c);
   }
   return card;

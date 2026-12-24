@@ -1,0 +1,49 @@
+/* Brand colors for the site, the stream bar and the winner card, all in one place.
+   If --bg changes, update theme-color in index.html too */
+:root {
+  /* Page */
+  --bg: #0f3344;
+  --glow: #1f6a80;
+  --surface: #174459;
+  --sheet: rgba(18,58,77,.75);
+  --text: #ffffff;
+  --muted: #b9d8e2;
+  --line: rgba(255,255,255,.18);
+  --field: rgba(255,255,255,.08);
+  --field-on: rgba(255,255,255,.16);
+  --well: rgba(0,0,0,.25);
+  /* Buttons and accents */
+  --accent: #ff9a3d;
+  --accent-2: #f57a1f;
+  --on-accent: #2b1300;
+  --highlight: #ffc928;
+  --edge: rgba(255,201,40,.5);
+  --team-2: #7fd6ee;
+  --red: #ff7f78;
+  --digit-shadow: rgba(0,0,0,.35);
+  --danger: #ff7f78;
+  --danger-field: rgba(255,90,80,.18);
+  --on-danger: #2a0c0a;
+  --toast: #ffffff;
+  --on-toast: #0f3344;
+  /* Stream bar */
+  --bar: rgba(23,74,96,.88);
+  --bar-2: rgba(12,45,61,.88);
+  --bar-mid: rgba(5,27,38,.55);
+  --bar-text: #ffffff;
+  --bar-shadow: 0 2px 5px rgba(0,0,0,.55);
+  --bar-highlight: #ffd34d;
+  --bar-red: #ff7168;
+  --score: #ffd034;
+  --score-2: #ffb800;
+  --on-score: #0f3344;
+  --tag: #ff9a3d;
+  --tag-2: #f57a1f;
+  --on-tag: #2b1300;
+  /* Winner card */
+  --card: #1d566f;
+  --card-2: #0c2d3d;
+  --card-text: #ffffff;
+  --card-highlight: #ffd34d;
+  --rays: rgba(255,201,40,.13);
+}

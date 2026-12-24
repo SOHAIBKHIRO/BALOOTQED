@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" href="data:,">
 <title>شريط النشرة</title>
+<link rel="stylesheet" href="/static/theme.css">
 <link rel="stylesheet" href="/static/font.css">
 <link rel="stylesheet" href="/static/cheer.css">
 <style>
@@ -15,32 +16,32 @@ body { font-family: Thmanyah, "Segoe UI", sans-serif; color: #fff; }
 /* Both sides are always equal: the longer name sets the width, so the middle stays centered */
 #bar { display: grid; grid-template-columns: minmax(400px, 1fr) 250px minmax(400px, 1fr);
   width: max-content; height: 84px; padding: 10px; border-radius: 20px;
-  background: linear-gradient(180deg, rgba(44,64,84,.8), rgba(27,41,55,.8));
-  border: 2px solid rgba(255,200,70,.55); box-shadow: 0 6px 18px rgba(0,0,0,.28); }
+  background: linear-gradient(180deg, var(--bar), var(--bar-2));
+  border: 2px solid var(--edge); box-shadow: 0 6px 18px rgba(0,0,0,.28); }
 .side { display: flex; align-items: center; gap: 14px; padding-inline: 4px 14px; }
 .side.b { flex-direction: row-reverse; padding-inline: 14px 4px; }
 .tag { flex: 0 0 108px; height: 42px; border-radius: 11px; display: grid; place-items: center;
-  background: linear-gradient(180deg, #f7984c, #df6110); font-size: 20px; font-weight: 800;
+  background: linear-gradient(180deg, var(--tag), var(--tag-2)); color: var(--on-tag); font-size: 20px; font-weight: 800;
   opacity: 0; transform: scale(.7); transition: opacity .3s, transform .3s; }
 .tag.on { opacity: 1; transform: none; }
 .name { flex: 1; text-align: center; white-space: nowrap; font-size: 31px; font-weight: 800; line-height: 1.5;
-  color: #fffdf0; text-shadow: 0 2px 5px rgba(0,0,0,.55); }
+  color: var(--bar-text); text-shadow: var(--bar-shadow); }
 .score { flex: 0 0 84px; height: 60px; border-radius: 13px; display: grid; place-items: center;
-  background: linear-gradient(180deg, #ffc93f, #fcb610); color: #1b2937; font-size: 36px; font-weight: 900;
+  background: linear-gradient(180deg, var(--score), var(--score-2)); color: var(--on-score); font-size: 36px; font-weight: 900;
   line-height: 1; font-variant-numeric: tabular-nums; position: relative; }
 .score.pop b { animation: pop .5s; }
 @keyframes pop { 40% { transform: scale(1.35); } }
 .score b { display: block; }
 .pips { position: absolute; bottom: 5px; display: flex; gap: 4px; }
-.pips i { width: 8px; height: 8px; border-radius: 50%; background: #1b2937; }
+.pips i { width: 8px; height: 8px; border-radius: 50%; background: var(--on-score); }
 .score.has b { transform: translateY(-5px); }
 #mid { display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 13px;
-  background: rgba(10,24,37,.55); border: 1px solid rgba(255,200,70,.45);
-  font-size: 29px; font-weight: 800; color: #ffd45e; white-space: nowrap; }
+  background: var(--bar-mid); border: 1px solid var(--edge);
+  font-size: 29px; font-weight: 800; color: var(--bar-highlight); white-space: nowrap; }
 #mid.in { animation: in .35s; }
 @keyframes in { from { opacity: 0; transform: translateY(10px); } }
-#mid .s { font-family: "Segoe UI Symbol", sans-serif; font-size: 32px; line-height: 1; color: #fff; }
-#mid .red { color: #ff5d68; }
+#mid .s { font-family: "Segoe UI Symbol", sans-serif; font-size: 32px; line-height: 1; color: var(--bar-text); }
+#mid .red { color: var(--bar-red); }
 #mid .idle { opacity: .3; font-size: 24px; }
 #cheer { position: absolute; inset: 0; display: grid; place-items: center; padding-top: 80px; font-size: 24px;
   opacity: 0; visibility: hidden; transition: opacity .5s, visibility .5s; }
